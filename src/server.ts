@@ -22,7 +22,19 @@ app.get('/tasks', (req: Request, res: Response) => {
    res.json(tasks);
 });
 
-
+// Garder le serveur actif en pingant périodiquement
+const pingServer = () => {
+    const serverUrl = `https://my-api-server-zco6.onrender.com/tasks`; // Mettez ici l'URL complète du serveur Render
+    
+    setInterval(async () => {
+      try {
+        await fetch(serverUrl);
+        console.log('Server pinged to stay awake');
+      } catch (error) {
+        console.error('Ping failed:', error);
+      }
+    }, 3 * 60 * 1000); // Ping toutes les 5 minutes
+  };
 
 app.put('/tasks/:id', (req: Request, res: Response) => {
   const taskId = parseInt(req.params.id);
@@ -42,4 +54,7 @@ app.delete('/tasks/:id', (req: Request, res: Response) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+    pingServer(); // Démarrer le ping
+  });
